@@ -7,18 +7,17 @@ import ce.ajneb97.model.CEEvent;
 import ce.ajneb97.model.EventType;
 import ce.ajneb97.model.StoredVariable;
 import ce.ajneb97.model.internal.ConditionEvent;
+import ce.ajneb97.utils.FireworkUtils;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
-import org.bukkit.entity.Projectile;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.CreatureSpawnEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
+import org.bukkit.event.entity.ProjectileHitEvent;
 import org.bukkit.event.entity.ProjectileLaunchEvent;
 import org.bukkit.event.server.ServerCommandEvent;
-import org.bukkit.inventory.ItemStack;
-import org.bukkit.metadata.FixedMetadataValue;
 
 import java.util.ArrayList;
 
@@ -80,25 +79,23 @@ public class OtherEventsListener implements Listener {
     }
 
 
-    //Not for CE events
-    @EventHandler(priority = EventPriority.HIGHEST)
+    //Not for CE events. Remembers the item used to launch the projectile, for player_attack events.
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onProjectileLaunch(ProjectileLaunchEvent event){
-        Projectile projectile = event.getEntity();
-        if(projectile.getShooter() instanceof Player) {
-            Player player = (Player) projectile.getShooter();
-            ItemStack usedItem = player.getItemInHand();
-            if(usedItem == null){
-                return;
-            }
-            projectile.setMetadata("conditionaleventes_projectile_item",new FixedMetadataValue(plugin,usedItem.clone()));
-        }
+        plugin.getProjectileItemManager().track(event.getEntity());
+    }
+
+    //Not for CE events
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onProjectileHit(ProjectileHitEvent event){
+        plugin.getProjectileItemManager().handleHit(event);
     }
 
     @EventHandler
     public void fireworkDamage(EntityDamageByEntityEvent event) {
         Entity damager = event.getDamager();
         if(event.getEntity() instanceof Player && damager.getType().name().contains("FIREWORK")) {
-            if(damager.hasMetadata("conditionalevents")) {
+            if(FireworkUtils.isNoDamage(plugin, damager)) {
                 event.setCancelled(true);
             }
         }
