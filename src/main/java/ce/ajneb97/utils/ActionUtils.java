@@ -30,7 +30,6 @@ import org.bukkit.inventory.EntityEquipment;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.FireworkMeta;
 import org.bukkit.inventory.meta.ItemMeta;
-import org.bukkit.metadata.FixedMetadataValue;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.scheduler.BukkitRunnable;
@@ -785,7 +784,7 @@ public class ActionUtils {
             firework.setVelocity(direction.multiply(MathUtils.getRandomNumberFloat(Float.parseFloat(offsetVelocity[0]),Float.parseFloat(offsetVelocity[1]))));
         }
 
-        firework.setMetadata("conditionalevents", new FixedMetadataValue(plugin, "no_damage"));
+        FireworkUtils.markNoDamage(plugin, firework);
     }
 
     public static void particle(LivingEntity livingEntity,String actionLine){

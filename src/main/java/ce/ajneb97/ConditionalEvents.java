@@ -47,6 +47,7 @@ public class ConditionalEvents extends JavaPlugin {
 	private SavedItemsManager savedItemsManager;
 	private APIManager apiManager;
 	private InterruptEventManager interruptEventManager;
+	private ProjectileItemManager projectileItemManager;
 
 	private PlayerDataSaveTask playerDataSaveTask;
 
@@ -63,11 +64,13 @@ public class ConditionalEvents extends JavaPlugin {
 		this.savedItemsManager = new SavedItemsManager(this);
 		this.apiManager = new APIManager(this);
 		this.interruptEventManager = new InterruptEventManager(this);
+		this.projectileItemManager = new ProjectileItemManager(this);
 		this.configsManager = new ConfigsManager(this);
 		this.configsManager.configure();
 
 		registerEvents();
 		registerCommands();
+		projectileItemManager.start();
 
 		this.verifyManager = new VerifyManager(this);
 		this.verifyManager.verifyEvents();
@@ -101,6 +104,9 @@ public class ConditionalEvents extends JavaPlugin {
 		new ConditionEvent(this, null, null, EventType.SERVER_STOP, null)
 				.checkEvent();
 		this.configsManager.getPlayerConfigsManager().saveConfigs();
+		if(projectileItemManager != null){
+			projectileItemManager.stop();
+		}
 		Bukkit.getConsoleSender().sendMessage(MessagesManager.getLegacyColoredMessage(prefix+" &eHas been disabled! &fVersion: "+version));
 	}
 
@@ -112,6 +118,7 @@ public class ConditionalEvents extends JavaPlugin {
 		pm.registerEvents(new ItemSelectListener(this), this);
 		pm.registerEvents(new OtherEventsListener(this), this);
 		pm.registerEvents(new CustomEventListener(this), this);
+		projectileItemManager.registerRemoveListener(pm);
 
 		if(serverVersion.serverVersionGreaterEqualThan(serverVersion,ServerVersion.v1_9_R1)){
 			pm.registerEvents(new ItemSelectListenerNew(), this);
@@ -270,6 +277,10 @@ public class ConditionalEvents extends JavaPlugin {
 
 	public InterruptEventManager getInterruptEventManager() {
 		return interruptEventManager;
+	}
+
+	public ProjectileItemManager getProjectileItemManager() {
+		return projectileItemManager;
 	}
 
 	public void updateMessage(UpdateCheckerResult result){

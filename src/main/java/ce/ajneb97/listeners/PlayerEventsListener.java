@@ -215,9 +215,7 @@ public class PlayerEventsListener implements Listener {
                 attackType = projectile.getType().name();
                 player = (Player) projectile.getShooter();
 
-                if(projectile.hasMetadata("conditionaleventes_projectile_item")){
-                    item = (ItemStack) projectile.getMetadata("conditionaleventes_projectile_item").get(0).value();
-                }
+                item = plugin.getProjectileItemManager().getItem(projectile);
 
             }else{
                 return;
